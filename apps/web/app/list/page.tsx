@@ -12,8 +12,7 @@ import {
   sacAddress,
 } from "@plimsoll/sdk";
 import { config, explorer } from "@/lib/config";
-import { contracts, loadAssets } from "@/lib/data";
-import { CopyButton } from "@/components/ui";
+import { getContracts, loadAssets } from "@/lib/data";
 import { unissuedWarning } from "@/lib/watch";
 import { registrationState, registrationSteps } from "@/lib/asset-registration";
 import { failTxToast, stageTxToast, startTxToast, succeedTxToast } from "@/lib/tx-toast";
@@ -102,7 +101,7 @@ export default function ListPage() {
     const signed = await signXdr(xdr, source);
     stageTxToast(toastId, "submitting");
     setStep({ kind: "busy", msg: "Submitting…" });
-    return contracts.submit(signed);
+    return (await getContracts()).submit(signed);
   };
 
   const list = async () => {
@@ -110,6 +109,7 @@ export default function ListPage() {
     try {
       stageTxToast(toastId, "preparing");
       setStep({ kind: "busy", msg: "Checking the coverage ledger…" });
+      const contracts = await getContracts();
       const existing = await contracts.getAsset(sac);
       if (existing) {
         succeedTxToast(toastId, {
@@ -151,9 +151,11 @@ export default function ListPage() {
   const deploySac = async () => {
     const toastId = startTxToast("Deploy asset contract");
     try {
-      const prepare = (src: string) => contracts.prepareDeploySac(src, code, issuer);
-      const hash = await signAndSend(prepare, "asset contract deployment", toastId);
-      succeedTxToast(toastId, { title: "Asset contract deployed", txHash: hash });
+      const contracts = await getContracts();
+      await signAndSend(
+        (src) => contracts.prepareDeploySac(src, code, issuer),
+        "asset contract deployment",
+      );
       await list();
     } catch (e) {
       const msg = e instanceof Error ? e.message : String(e);

@@ -61,7 +61,7 @@ import { embedCode } from "@/lib/badge";
 import { RECONCILE_DOCS, reconcileSummary, reconcileTime } from "@/lib/reconcile";
 import { setLastAsset } from "@/lib/session";
 import {
-  contracts,
+  getContracts,
   indexer,
   loadAsset,
   loadReporterNames,
@@ -1062,6 +1062,7 @@ function LiveCheck({ sac }: { sac: string }) {
     const p = parsed.value;
     setState({ kind: "busy" });
     try {
+      const contracts = await getContracts();
       const [cov, ok] = await Promise.all([
         contracts.coverage(sac, p.tier),
         contracts.isCovered(sac, p.bps, p.days * 86_400, p.tier),

@@ -130,30 +130,7 @@ export interface IndexerReporter {
   role: "auditor" | "transcriber" | "supply_poster";
   name: string;
   updated_at: string;
-  /** True when the registry admin has banned or revoked this reporter. */
-  banned?: boolean;
-  /** RFC 3339 time the reporter was banned, when known. */
-  banned_at?: string;
-  /** RFC 3339 soft-delete time for a de-registered reporter, when known. */
-  deleted_at?: string;
-  /** True when the reporter has been revoked/de-registered. */
-  revoked?: boolean;
-  /** RFC 3339 time the reporter was revoked, when known. */
-  revoked_at?: string;
-  /** Lifecycle status, when the indexer provides one. */
-  status?: "active" | "banned" | "revoked" | string;
-  /** XLM stake in stroops (optional; absent on older indexer versions). */
-  stake?: string;
-  /** Total reports submitted (optional). */
-  reports?: number;
-  /** Number of accepted disputes against this reporter (optional). */
-  disputes?: number;
-  /** Reputation score 0–100 (optional). */
-  /**
-   * The reporter's on-chain reputation score, when the indexer has read one
-   * from the registry. Optional: an indexer that has not indexed it yet, or a
-   * registry build without it, omits the field.
-   */
+  /** Reputation score from the registry, when the indexer publishes one. */
   reputation?: number;
   /**
    * Reporter's country, as an ISO 3166-1 alpha-2 code (for example "US") or a
