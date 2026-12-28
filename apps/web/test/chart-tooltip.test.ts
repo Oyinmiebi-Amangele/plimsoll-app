@@ -71,6 +71,9 @@ describe("chart tooltip helpers", () => {
 describe("chart tooltips", () => {
   it("renders a positioned tooltip", () => {
     const html = renderToStaticMarkup(
+      // ChartTooltip requires children, and createElement in a .ts test can
+      // only satisfy that through the props object.
+      // eslint-disable-next-line react/no-children-prop
       createElement(ChartTooltip, { id: "tip", x: 40, y: 50, children: "exact value" }),
     );
     expect(html).toContain('role="tooltip"');
@@ -123,7 +126,7 @@ describe("chart tooltips", () => {
     expect(html).toContain('tabindex="0"');
     expect(html).toContain("left and right arrow keys");
     expect(html).toContain('role="status"');
-    expect(html).toContain('<circle');
+    expect(html).toContain("<circle");
   });
 
   it("styles tooltips with theme tokens so dark mode works", () => {
